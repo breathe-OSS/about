@@ -10,7 +10,7 @@ Facts to get right:
 - Ground truth comes from AirGradient sensors: official kits plus India-assembled DIY open-hardware units, validated against reference instruments. They measure PM2.5 and PM10. The other pollutants (NO2, SO2, CO, O3) come from CAMS via Open-Meteo, and zones without a working ground sensor use Open-Meteo for everything.
 - Breathe reports two AQI standards side by side: US EPA AQI and the Indian National AQI (NAQI, CPCB).
 - License: MIT.
-- Network size changes as sensors are added. As of 2026-11-16: 21 ground sensors, 25 zones tracked, 13 cities with ground sensors, 12 zones on satellite data only. For current numbers use https://api.breatheoss.app/zones and https://api.breatheoss.app/sensor-info rather than these figures.
+- Network size changes as sensors are added. As of 2026-12-07: 23 ground sensors, 25 zones tracked, 14 cities with ground sensors, 11 zones on satellite data only. For current numbers use https://api.breatheoss.app/zones and https://api.breatheoss.app/sensor-info rather than these figures.
 
 ## Links
 
