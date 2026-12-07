@@ -5,6 +5,7 @@ interface ZoneItem {
   id: string;
   name: string;
   provider?: string;
+  legacy_zone?: string;
 }
 
 interface ZonesResponse {
@@ -29,6 +30,7 @@ interface LiveEntry {
 const FEATURED_ZONES = ['srinagar', 'jammu_city', 'leh'];
 
 let liveEntries: LiveEntry[] = [];
+let zonePlaces: ZoneItem[] = [];
 
 function initThemeToggle(): void {
   const toggleBtn = document.getElementById('theme-toggle-btn');
@@ -128,7 +130,7 @@ function renderLive(): void {
     const item = document.createElement('li');
     const link = document.createElement('a');
     link.className = 'live-row';
-    link.href = `${APP_BASE}/zone/${encodeURIComponent(entry.zone.id)}`;
+    link.href = zonePage(entry.zone);
     link.target = '_blank';
     link.rel = 'noopener';
     link.setAttribute('aria-label', `${entry.zone.name}, US AQI ${entry.aqi}, ${band.label}`);
@@ -217,6 +219,12 @@ async function loadLiveReadings(zones: ZoneItem[]): Promise<void> {
   }
 }
 
+function zonePage(zone: ZoneItem): string {
+  const members = zonePlaces.filter((p) => p.legacy_zone === zone.id);
+  const id = members.length === 1 ? members[0].id : zone.id;
+  return `${APP_BASE}/zone/${encodeURIComponent(id)}`;
+}
+
 function renderNetwork(zones: ZoneItem[]): void {
   const total = zones.length;
   const ground = zones.filter((z) => z.provider === 'airgradient').length;
@@ -252,7 +260,8 @@ function renderNetwork(zones: ZoneItem[]): void {
     return a.name.localeCompare(b.name);
   });
   const pills = sorted.map((zone) => {
-    const pill = document.createElement('div');
+    const pill = document.createElement('a');
+    pill.href = zonePage(zone);
     pill.className = `zone-pill ${zone.provider === 'airgradient' ? 'ground' : 'satellite'}`;
     const dot = document.createElement('span');
     dot.className = 'zone-dot';
@@ -263,8 +272,9 @@ function renderNetwork(zones: ZoneItem[]): void {
 }
 
 async function loadNetwork(): Promise<void> {
-  const [zonesRes, sensorsRes] = await Promise.all([
+  const [zonesRes, placesRes, sensorsRes] = await Promise.all([
     fetch(`${API_BASE}/zones`).catch(() => null),
+    fetch(`${API_BASE}/zones?layout=sensors`).catch(() => null),
     fetch(`${API_BASE}/sensor-info`).catch(() => null),
   ]);
 
@@ -273,6 +283,13 @@ async function loadNetwork(): Promise<void> {
     const data = (await zonesRes.json()) as ZonesResponse;
     if (data && Array.isArray(data.zones)) {
       zones = data.zones;
+    }
+  }
+
+  if (placesRes && placesRes.ok) {
+    const data = (await placesRes.json()) as ZonesResponse;
+    if (data && Array.isArray(data.zones)) {
+      zonePlaces = data.zones;
     }
   }
 
